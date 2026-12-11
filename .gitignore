@@ -1,0 +1,15 @@
+.env
+runs/
+.venv/
+__pycache__/
+*.egg-info/
+.pytest_cache/
+node_modules/
+video/renders/
+video/.hyperframes/
+*.mp4
+config/creator.yaml
+config/topics.txt
+memory/
+video/plan.json
+video/PROMPT.md

@@ -1,0 +1,7 @@
+# One topic per line. pick_topic.py rotates through these, one per run.
+# Replace with the questions your audience actually asks.
+AI agents for solo founders
+Cara mengukur output AI coding agent
+Kenapa context window besar tidak selalu lebih baik
+Workflow riset 30 hari sebelum meeting
+Alat scheduling yang benar-benar menghemat waktu

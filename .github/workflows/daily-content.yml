@@ -1,0 +1,77 @@
+name: daily-content
+
+# Runs the pipeline once a day. Publishing stays `draft` until you change
+# `publishing.type` in config/creator.yaml.
+
+on:
+  schedule:
+    - cron: "0 1 * * *" # 08:00 WIB
+  workflow_dispatch:
+    inputs:
+      topic:
+        description: "Override the rotating topic"
+        required: false
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: creator-os-daily
+  cancel-in-progress: false
+
+jobs:
+  content:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install FFmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
+
+      - name: Install creator-os
+        run: pip install -e .
+
+      - name: Install skills
+        run: scripts/install_skills.sh
+
+      - name: Restore memory
+        uses: actions/cache@v4
+        with:
+          path: memory
+          key: creator-memory-${{ github.run_id }}
+          restore-keys: creator-memory-
+
+      - name: Run pipeline
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          CREATOR_LLM_MODEL: ${{ vars.CREATOR_LLM_MODEL }}
+          POSTIZ_BASE_URL: ${{ secrets.POSTIZ_BASE_URL }}
+          POSTIZ_API_KEY: ${{ secrets.POSTIZ_API_KEY }}
+          POSTIZ_X_INTEGRATION_ID: ${{ secrets.POSTIZ_X_INTEGRATION_ID }}
+          POSTIZ_LINKEDIN_INTEGRATION_ID: ${{ secrets.POSTIZ_LINKEDIN_INTEGRATION_ID }}
+          POSTIZ_INSTAGRAM_INTEGRATION_ID: ${{ secrets.POSTIZ_INSTAGRAM_INTEGRATION_ID }}
+          POSTIZ_YOUTUBE_INTEGRATION_ID: ${{ secrets.POSTIZ_YOUTUBE_INTEGRATION_ID }}
+        run: |
+          TOPIC="${{ inputs.topic }}"
+          if [ -z "$TOPIC" ]; then TOPIC="$(python3 scripts/pick_topic.py)"; fi
+          creator-os run --topic "$TOPIC" --until publish
+
+      - name: Upload run artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: creator-run
+          path: |
+            runs/
+            memory/
+          retention-days: 14

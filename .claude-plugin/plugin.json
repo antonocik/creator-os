@@ -1,0 +1,11 @@
+{
+  "name": "creator-os",
+  "description": "One connected agent for content creators: research, brief, copy, humanize, video, publish, learn.",
+  "version": "0.1.0",
+  "author": {
+    "name": "creator-os"
+  },
+  "license": "MIT",
+  "keywords": ["content", "marketing", "research", "video", "scheduling", "agent"],
+  "skills": ["./"]
+}

@@ -1,0 +1,88 @@
+# Everything the agent needs to know about the creator it works for.
+# Copy to config/creator.yaml and fill in. ${VAR} is read from the environment.
+
+brand:
+  name: "Contoh Studio"
+  niche: "AI tools for solo founders"
+  audience: "Solo founders and indie hackers in Indonesia who want to ship faster with AI"
+  voice: "Direct, practical, first-person. Short sentences. Concrete numbers over adjectives."
+  # A real writing sample makes the humanizer match the creator, not a generic blog.
+  sample: |
+    Saya coba tiga AI coding agent minggu ini. Dua kalah karena satu hal: mereka
+    nggak bisa baca repo saya tanpa saya tempel isinya satu per satu. Yang menang
+    cuma butuh satu kalimat perintah, lalu jalan sendiri.
+  pillars:
+    - "tool teardown with real numbers"
+    - "workflow yang bisa dicopy hari ini"
+    - "kesalahan yang bikin waktu hilang"
+  banned_words: ["game-changer", "revolutionary", "unlock", "seamless", "delve"]
+  links:
+    site: "https://example.com"
+    newsletter: "https://example.com/newsletter"
+
+platforms:
+  - platform: x
+    integration_id: "${POSTIZ_X_INTEGRATION_ID}"
+    media: false
+    settings:
+      who_can_reply_post: everyone
+  - platform: linkedin
+    integration_id: "${POSTIZ_LINKEDIN_INTEGRATION_ID}"
+    media: false
+  - platform: instagram
+    integration_id: "${POSTIZ_INSTAGRAM_INTEGRATION_ID}"
+    media: true
+    settings:
+      post_type: post
+  - platform: youtube
+    integration_id: "${POSTIZ_YOUTUBE_INTEGRATION_ID}"
+    media: true
+    settings:
+      type: public
+      selfDeclaredMadeForKids: "no"
+
+research:
+  sources: [reddit, hackernews, youtube, x]
+  per_run: 5
+  quick: true
+  # Used by `--offline` and as the fallback when the research tool is unavailable.
+  fixture: examples/fixtures/research.json
+
+strategy:
+  # Which marketingskills documents the strategist and copywriter read.
+  strategy_skills: [product-marketing, content-strategy, marketing-psychology]
+  copy_skills: [copywriting, social]
+  video_skills: [video, ad-creative]
+
+video:
+  enabled: true
+  project_dir: video
+  render: true
+  quality: delivery
+  format: mp4
+  duration_s: 30
+  aspect: "9:16"
+  # Public URL prefix for rendered files, because Postiz fetches media by URL.
+  media_base_url: ""
+
+publishing:
+  # draft = stage for human review, schedule = queue at the next slot, now = publish.
+  type: draft
+  timezone: Asia/Jakarta
+  schedule_slots: ["09:00", "19:00"]
+  short_link: false
+  tags: ["creator-os"]
+
+llm:
+  base_url: "${OPENAI_BASE_URL:-https://api.openai.com/v1}"
+  model: "${CREATOR_LLM_MODEL:-gpt-4.1-mini}"
+  temperature: 0.7
+  max_tokens: 2400
+
+limits:
+  x: 280
+  linkedin: 3000
+  instagram: 2200
+  threads: 500
+  bluesky: 300
+  youtube: 5000

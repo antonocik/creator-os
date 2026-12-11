@@ -1,0 +1,51 @@
+{
+  "topic": "AI agents for solo founders",
+  "generated_at": "2026-12-11T06:00:00+00:00",
+  "summary": "Founders are replacing multi-tool stacks with one agent that can read the repo, run tests, and open the pull request. The complaints are consistent: context limits, silent failures, and pricing that punishes iteration.",
+  "sources": ["reddit", "hackernews", "youtube", "x"],
+  "trends": [
+    {
+      "title": "Solo founders are measuring agent output in merged PRs, not tokens",
+      "summary": "A thread with 1.4k upvotes compares three coding agents over four weeks. The winner merged 23 of 27 PRs; the loser wrote more code but broke the build twice.",
+      "url": "https://www.reddit.com/r/SaaS/comments/example1",
+      "source": "reddit",
+      "score": 1420,
+      "quotes": [
+        "I stopped counting tokens. I count what survives review.",
+        "The agent that asks one clarifying question beats the one that writes 400 lines."
+      ]
+    },
+    {
+      "title": "The hidden cost of agent context windows",
+      "summary": "A benchmark on Hacker News shows that past 60k tokens of repo context, retrieval quality drops faster than the model's stated limit suggests.",
+      "url": "https://news.ycombinator.com/item?id=example2",
+      "source": "hackernews",
+      "score": 892,
+      "quotes": ["Bigger context is not better context."]
+    },
+    {
+      "title": "A 12-minute workflow for shipping one feature with an agent",
+      "summary": "A YouTube walkthrough shows the exact prompt sequence: write the failing test, let the agent read only the relevant files, review the diff, then merge.",
+      "url": "https://www.youtube.com/watch?v=example3",
+      "source": "youtube",
+      "score": 41000,
+      "quotes": ["The test is the spec the agent cannot argue with."]
+    },
+    {
+      "title": "People are cancelling three subscriptions and keeping one agent",
+      "summary": "X posts track a shift from separate research, writing, and scheduling tools to a single agent that hands work between them.",
+      "url": "https://x.com/example/status/4",
+      "source": "x",
+      "score": 3600,
+      "quotes": ["One agent with five tools beats five agents that cannot talk to each other."]
+    },
+    {
+      "title": "Silent failures are the number one complaint",
+      "summary": "A recurring Reddit complaint: agents report success while the deploy failed. Founders want a verification step that checks the artifact, not the log line.",
+      "url": "https://www.reddit.com/r/ExperiencedDevs/comments/example5",
+      "source": "reddit",
+      "score": 760,
+      "quotes": ["Show me the file, not the success message."]
+    }
+  ]
+}
