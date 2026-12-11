@@ -1,4 +1,4 @@
-.PHONY: install test demo doctor skills clean
+.PHONY: install test demo doctor skills site clean
 
 install:
 	pip install -e .
@@ -14,6 +14,9 @@ doctor:
 
 skills:
 	scripts/install_skills.sh
+
+site:
+	PYTHONPATH=src python3 -m creator_os.cli site --out docs
 
 clean:
 	rm -rf runs .pytest_cache **/__pycache__

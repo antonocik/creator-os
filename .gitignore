@@ -1,5 +1,5 @@
 .env
-runs/
+/runs/
 .venv/
 __pycache__/
 *.egg-info/
@@ -17,3 +17,7 @@ video/PROMPT.md
 
 # Local export artifacts
 *.bundle
+
+# Published site assets (docs/ is served by GitHub Pages)
+!docs/assets/*.mp4
+!docs/assets/*.jpg

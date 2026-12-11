@@ -12,6 +12,7 @@ from .config import Config, ConfigError
 from .errors import CreatorError
 from .factory import build_adapters, build_llm, tool_status
 from .pipeline import STAGE_NAMES, Pipeline
+from .site import build_site
 
 DEFAULT_CONFIG = "config/creator.yaml"
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -127,6 +128,24 @@ def cmd_status(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_site(args: argparse.Namespace) -> int:
+    config = _load_config(args, validate=False)
+    runs_dir = _runs_dir(config, args)
+    limits = config.get("limits") or {}
+    try:
+        count = build_site(
+            runs_dir,
+            Path(args.out),
+            limits={str(key): value for key, value in limits.items()},
+            run_ids=[args.run] if args.run else None,
+        )
+    except FileNotFoundError as exc:
+        print(exc, file=sys.stderr)
+        return 2
+    print(f"site: {args.out} ({count} run)")
+    return 0
+
+
 def cmd_channels(args: argparse.Namespace) -> int:
     config = _load_config(args, validate=False)
     adapters = build_adapters(config)
@@ -238,6 +257,11 @@ def build_parser() -> argparse.ArgumentParser:
     status = sub.add_parser("status", help="show a run", parents=[common])
     status.add_argument("--run", help="run id (default: latest)")
     status.set_defaults(func=cmd_status)
+
+    site = sub.add_parser("site", help="build a static dashboard from run artifacts", parents=[common])
+    site.add_argument("--out", default="docs", help="output directory (default: docs)")
+    site.add_argument("--run", help="only this run id")
+    site.set_defaults(func=cmd_site)
 
     channels = sub.add_parser("channels", help="list Postiz channels", parents=[common])
     channels.set_defaults(func=cmd_channels)

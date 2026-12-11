@@ -17,6 +17,8 @@ Setiap tahap menulis satu artefak JSON di `runs/<run-id>/`. Tidak ada tahap yang
 menyembunyikan kegagalan: kalau tool tidak ada, pipeline berhenti atau jatuh ke
 fixture dan menulis peringatan.
 
+Situs hasil pipeline: https://antonocik.github.io/creator-os/
+
 ## Komponen
 
 | Repo | Peran di pipeline | Cara dipanggil |
@@ -57,6 +59,7 @@ Mode `--offline` memakai fixture riset dan penulisan deterministik. Mode
 | `creator-os run ... --until copy` | Berhenti setelah tahap tertentu |
 | `creator-os stage video --run <id>` | Jalankan ulang satu tahap |
 | `creator-os status [--run <id>]` | Ringkasan run |
+| `creator-os site --out docs` | Render artefak run jadi situs statis |
 | `creator-os channels` | Daftar kanal Postiz + integration id |
 | `creator-os doctor --probe` | Cek tool, skill, config, kanal |
 
@@ -115,6 +118,26 @@ Tiga pilihan, semuanya memanggil perintah yang sama:
 Untuk publikasi otomatis, ubah `publishing.type` menjadi `schedule`. Mulai dari
 `draft` selama seminggu pertama dan periksa hasilnya.
 
+## Situs publik (GitHub Pages)
+
+https://antonocik.github.io/creator-os/
+
+`creator-os site` merender artefak run menjadi situs statis: beranda, satu
+halaman per run, status tahap, copy per platform dengan hitungan karakter,
+poster dan video, jadwal, serta analytics.
+
+```bash
+creator-os site --out docs            # semua run, terbaru di atas
+creator-os site --out docs --run <id> # satu run saja
+make site
+```
+
+Hasilnya di-commit ke `docs/`, lalu GitHub Pages menyajikan folder itu
+(Settings -> Pages -> Deploy from a branch -> `main` / `docs`). Semua tautan
+relatif, jadi situs tetap jalan di subpath `/creator-os/`. Video dan poster ikut
+masuk `docs/assets/`; `.gitignore` mengecualikan `*.mp4` secara umum dengan
+pengecualian khusus untuk folder itu.
+
 ## Keamanan dan biaya
 
 - Pipeline tidak pernah mempublikasikan tanpa `publishing.type`; default `draft`.
@@ -149,7 +172,9 @@ src/creator_os/
   stages/           research, strategy, copy, humanize, video, publish, analyze
   adapters/         last30days, hyperframes, postiz, skills
   humanize.py       audit pola AI + rewrite deterministik
-tests/              58 test, termasuk pipeline offline end-to-end
+  site.py           render artefak run jadi situs statis
+tests/              63 test, termasuk pipeline offline end-to-end
+docs/               situs yang disajikan GitHub Pages
 ```
 
 ## Test
