@@ -153,7 +153,11 @@ Dua jalur, pilih satu:
    (`YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`).
 
 Kalau ketiganya ada, tahap publish mengunggah MP4 hasil render langsung ke
-channel dan menulis `video_id` ke `schedule.json`. `publishing.type: draft`
+channel dan menulis `video_id` ke `schedule.json`.
+
+Alur lima langkahnya (riset -> naskah -> humanisasi -> video -> publikasi),
+beserta perintah manual tiap tahap dan cara menjadwalkan tayang, ada di
+[`workflows/youtube-video.md`](workflows/youtube-video.md). `publishing.type: draft`
 mengunggah sebagai **private** supaya kamu bisa review dulu; `now` mengunggah
 sebagai public.
 

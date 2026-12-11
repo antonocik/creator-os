@@ -89,6 +89,7 @@ class YouTubeClient:
         privacy: str = "private",
         made_for_kids: bool = False,
         category_id: str = "22",
+        publish_at: str | None = None,
     ) -> YouTubeVideo:
         source = Path(path)
         if not source.exists():
@@ -106,6 +107,10 @@ class YouTubeClient:
             },
             "status": {"privacyStatus": privacy, "selfDeclaredMadeForKids": made_for_kids},
         }
+        if publish_at:
+            # YouTube only accepts a scheduled premiere while the video is private.
+            metadata["status"]["privacyStatus"] = "private"
+            metadata["status"]["publishAt"] = publish_at
         query = urllib.parse.urlencode({"uploadType": "resumable", "part": "snippet,status"})
         init = urllib.request.Request(
             f"{self.upload_url}?{query}",

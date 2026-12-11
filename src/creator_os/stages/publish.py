@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import hashlib
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -48,6 +48,12 @@ def _previous(ctx: RunContext) -> dict[str, dict]:
     return {item["platform"]: item for item in payload.get("results", []) if item.get("platform")}
 
 
+def _youtube_publish_at(date: str | None) -> str | None:
+    if not date:
+        return None
+    return datetime.fromisoformat(date).astimezone(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
 def _publish_youtube(
     ctx: RunContext,
     target,
@@ -55,6 +61,7 @@ def _publish_youtube(
     video: VideoPlan | None,
     kind: str,
     digest: str,
+    date: str | None = None,
 ) -> PublishResult:
     """Upload straight to YouTube when the channel is not connected through Postiz."""
     if video is None or video.status != "rendered" or not video.output:
@@ -75,6 +82,7 @@ def _publish_youtube(
             content_hash=digest,
         )
     privacy = {"now": "public", "schedule": "private", "draft": "private"}.get(kind, "private")
+    publish_at = _youtube_publish_at(date) if kind == "schedule" else None
     made_for_kids = str(target.settings.get("selfDeclaredMadeForKids", "no")).lower() in ("yes", "true")
     try:
         uploaded = ctx.adapters.youtube.upload(
@@ -84,6 +92,7 @@ def _publish_youtube(
             tags=copy.hashtags,
             privacy=privacy,
             made_for_kids=made_for_kids,
+            publish_at=publish_at,
         )
     except PublishError as exc:
         if ctx.strict:
@@ -103,6 +112,7 @@ def _publish_youtube(
         status=kind,
         content_hash=digest,
         post_id=uploaded.video_id,
+        scheduled_for=date,
     )
 
 
@@ -129,7 +139,7 @@ def run(ctx: RunContext) -> None:
             raise ConfigError(f"no copy for {target.platform}")
         digest = content_hash(target.platform, copy)
         if target.platform == "youtube" and ctx.adapters.youtube is not None:
-            results.append(_publish_youtube(ctx, target, copy, video, kind, digest))
+            results.append(_publish_youtube(ctx, target, copy, video, kind, digest, date))
             continue
         old = previous.get(target.platform)
         if old and old.get("content_hash") == digest and old.get("post_id") and not ctx.force:

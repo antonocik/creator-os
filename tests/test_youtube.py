@@ -260,3 +260,32 @@ def test_pipeline_uploads_the_rendered_video_to_youtube(tmp_path, fake_google):
     assert uploads and uploads[0]["body"] == b"rendered-mp4"
     metadata = json.loads(fake_google.server.requests[1]["body"])
     assert metadata["status"]["privacyStatus"] == "private"
+
+
+def test_upload_schedules_with_publish_at(fake_google):
+    client(fake_google.url).upload(
+        fake_google.video,
+        title="Scheduled",
+        publish_at="2026-12-12T11:00:00Z",
+        privacy="public",
+    )
+    metadata = json.loads(fake_google.server.requests[1]["body"])
+    assert metadata["status"]["privacyStatus"] == "private"
+    assert metadata["status"]["publishAt"] == "2026-12-12T11:00:00Z"
+
+
+def test_publish_youtube_schedule_converts_local_slot_to_utc(fake_google):
+    ctx = context(fake_google)
+    result = _publish_youtube(
+        ctx,
+        SimpleNamespace(integration_id="i-yt", settings={}),
+        PlatformCopy(platform="youtube", content="body", title="Title"),
+        SimpleNamespace(status="rendered", output=str(fake_google.video)),
+        "schedule",
+        "abc123",
+        "2026-12-12T18:00:00+07:00",
+    )
+    assert result.status == "schedule"
+    assert result.scheduled_for == "2026-12-12T18:00:00+07:00"
+    metadata = json.loads(fake_google.server.requests[1]["body"])
+    assert metadata["status"]["publishAt"] == "2026-12-12T11:00:00Z"
