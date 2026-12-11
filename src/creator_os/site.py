@@ -206,7 +206,7 @@ def _page(title: str, body: str, base: str) -> str:
 """
 
 
-def _index_body(runs: list[dict[str, Any]]) -> str:
+def _index_body(runs: list[dict[str, Any]], base: str = "") -> str:
     latest = runs[0] if runs else None
     feature = ""
     if latest is not None:
@@ -216,11 +216,11 @@ def _index_body(runs: list[dict[str, Any]]) -> str:
   <h3 style="margin-top:8px">{_e(latest["topic"])}</h3>
   <div class="pipeline">{_stage_strip(latest["stages"])}</div>
   <p class="meta mono">{_e(latest["id"])}</p>
-  <p><a href="runs/{_e(latest["id"])}.html">Buka run &rarr;</a></p>
+  <p><a href="{base}runs/{_e(latest["id"])}.html">Buka run &rarr;</a></p>
 </section>"""
 
     rows = "".join(
-        f'<tr><td><a href="runs/{_e(run["id"])}.html">{_e(run["topic"])}</a></td>'
+        f'<tr><td><a href="{base}runs/{_e(run["id"])}.html">{_e(run["topic"])}</a></td>'
         f'<td class="meta">{_e(run["date"])}</td>'
         f'<td><span class="pill {_e(run["state"].get("status") or "partial")}">'
         f'{_e(run["state"].get("status") or "partial")}</span></td></tr>'
@@ -428,6 +428,7 @@ def build_site(
     *,
     limits: dict[str, Any] | None = None,
     run_ids: Iterable[str] | None = None,
+    root_shim: bool = True,
 ) -> int:
     runs_dir = Path(runs_dir)
     out = Path(out_dir)
@@ -472,6 +473,11 @@ def build_site(
 
     latest = runs[0]
     (out / "index.html").write_text(_page("Creator OS", _index_body(runs), ""))
+    if root_shim and out.name == "docs":
+        (out.parent / "index.html").write_text(
+            _page("Creator OS", _index_body(runs, base="docs/"), "docs/")
+        )
+        (out.parent / ".nojekyll").write_text("")
     (out / "latest.html").write_text(
         '<!doctype html><html lang="id"><head><meta charset="utf-8">'
         f'<meta http-equiv="refresh" content="0; url=runs/{latest["id"]}.html">'

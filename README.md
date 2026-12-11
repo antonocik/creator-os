@@ -132,11 +132,16 @@ creator-os site --out docs --run <id> # satu run saja
 make site
 ```
 
-Hasilnya di-commit ke `docs/`, lalu GitHub Pages menyajikan folder itu
-(Settings -> Pages -> Deploy from a branch -> `main` / `docs`). Semua tautan
-relatif, jadi situs tetap jalan di subpath `/creator-os/`. Video dan poster ikut
-masuk `docs/assets/`; `.gitignore` mengecualikan `*.mp4` secara umum dengan
-pengecualian khusus untuk folder itu.
+Hasilnya di-commit ke `docs/`. Karena Pages repo ini menyajikan root `main`,
+`creator-os site` juga menulis `index.html` di root yang menunjuk ke `docs/`
+(plus `.nojekyll`), sehingga https://antonocik.github.io/creator-os/ langsung
+menampilkan dashboard tanpa mengubah setting Pages. Kalau kamu lebih suka sumber
+`/docs`, ubah Settings -> Pages -> Deploy from a branch -> `main` / `docs`; shim
+root otomatis diabaikan.
+
+Semua tautan relatif, jadi situs tetap jalan di subpath `/creator-os/`. Video dan
+poster ikut masuk `docs/assets/`; `.gitignore` mengecualikan `*.mp4` secara umum
+dengan pengecualian khusus untuk folder itu.
 
 ## Keamanan dan biaya
 

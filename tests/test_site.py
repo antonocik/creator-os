@@ -130,6 +130,20 @@ def test_relative_links_only(tmp_path):
     assert 'src="/' not in index
 
 
+def test_root_shim_points_at_docs(tmp_path):
+    make_run(tmp_path, "20260101-090000-first", "First topic")
+    build_site(tmp_path / "runs", tmp_path / "docs")
+    shim = (tmp_path / "index.html").read_text()
+    assert 'href="docs/runs/20260101-090000-first.html"' in shim
+    assert (tmp_path / ".nojekyll").exists()
+
+
+def test_shim_can_be_disabled(tmp_path):
+    make_run(tmp_path, "20260101-090000-first", "First topic")
+    build_site(tmp_path / "runs", tmp_path / "docs", root_shim=False)
+    assert not (tmp_path / "index.html").exists()
+
+
 def test_missing_runs_raise(tmp_path):
     with pytest.raises(FileNotFoundError):
         build_site(tmp_path / "runs", tmp_path / "docs")
