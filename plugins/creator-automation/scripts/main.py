@@ -280,7 +280,34 @@ def run_pipeline(mode: str, topics: list[str]) -> int:
             "youtube": "youtube" in platforms,
         },
     )
+    record_publish(work / "runs")
     return 0
+
+
+def record_publish(runs_dir: Path) -> None:
+    """Expose the publish outcome in the KV store so a failed upload is visible."""
+    schedules = sorted(runs_dir.glob("*/schedule.json"), key=lambda item: item.stat().st_mtime)
+    if not schedules:
+        return
+    latest = schedules[-1]
+    payload = json.loads(latest.read_text())
+    kv_set(
+        "last_publish",
+        {
+            "run_id": latest.parent.name,
+            "type": payload.get("type"),
+            "at": int(time.time()),
+            "results": [
+                {
+                    "platform": item.get("platform"),
+                    "status": item.get("status"),
+                    "post_id": item.get("post_id"),
+                    "error": (item.get("error") or "")[:300] or None,
+                }
+                for item in (payload.get("results") or [])
+            ],
+        },
+    )
 
 
 def main() -> int:
