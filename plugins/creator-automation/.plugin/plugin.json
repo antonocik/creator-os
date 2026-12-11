@@ -1,0 +1,41 @@
+{
+  "name": "creator-os-automation",
+  "version": "0.1.0",
+  "description": "Run the Creator OS pipeline on a schedule, or check that the published site is healthy.",
+  "automation": {
+    "schema_version": "openhands.automation.plugin.v1",
+    "entrypoint": {
+      "runner": "script",
+      "command": "python3 scripts/main.py",
+      "setup_script": "scripts/setup.sh",
+      "working_dir": "."
+    },
+    "config_schema": {
+      "type": "object",
+      "required": ["mode"],
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "type": "string",
+          "enum": ["pipeline_light", "pipeline_full", "health"],
+          "description": "pipeline_light: research to publish without video. pipeline_full: every stage including the video render. health: check the published site only."
+        },
+        "topics": {
+          "type": "array",
+          "items": {"type": "string"},
+          "default": [
+            "AI agents for solo founders",
+            "shipping a SaaS in a weekend",
+            "AI video for product launches",
+            "automation that actually pays off"
+          ],
+          "description": "Rotating topic list for pipeline modes."
+        },
+        "site_url": {
+          "type": "string",
+          "default": "https://antonocik.github.io/creator-os/"
+        }
+      }
+    }
+  }
+}
