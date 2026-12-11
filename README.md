@@ -115,6 +115,22 @@ Tiga pilihan, semuanya memanggil perintah yang sama:
 - `.github/workflows/daily-content.yml` — GitHub Actions terjadwal.
 - `automations/README.md` — contoh unit systemd dan catatan rahasia.
 
+### Automation di OpenHands
+
+`plugins/creator-automation` adalah plugin spec (runner `script`, tanpa percakapan
+agen) yang dipakai tiga automation di
+https://app.all-hands.dev/canvas/automations:
+
+| Automation | Jadwal | Mode | Isi |
+|---|---|---|---|
+| Creator OS · health check situs | tiap 5 menit | `health` | cek beranda, `/docs/`, dan CSS publik; status disimpan di KV |
+| Creator OS · copy tiap 5 menit | tiap 5 menit | `pipeline_light` | riset → copy → humanize → publish tanpa video, topik berputar |
+| Creator OS · pipeline penuh tiap 6 jam | 00/06/12/18 WIB | `pipeline_full` | semua tahap termasuk render video |
+
+Tanpa `OPENAI_API_KEY` pipeline berjalan deterministik (fixture); tanpa
+`POSTIZ_API_KEY` publikasi jadi dry-run dan render video dilewati. Tambahkan
+secret itu lewat Settings -> Secrets supaya automation benar-benar menerbitkan.
+
 Untuk publikasi otomatis, ubah `publishing.type` menjadi `schedule`. Mulai dari
 `draft` selama seminggu pertama dan periksa hasilnya.
 

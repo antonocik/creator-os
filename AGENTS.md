@@ -58,3 +58,11 @@ creator-os doctor --probe     # tool, skill, config and channel check
 - Config values are expanded from `${VAR}`; unresolved variables must fail
   validation with the dotted path.
 - Docs are in Indonesian (`README.md`); code, docstrings and `SKILL.md` are English.
+
+## Automation plugin
+
+`plugins/creator-automation` runs the pipeline from OpenHands automations with
+`entrypoint.runner: "script"` (no agent conversation). Modes: `health`,
+`pipeline_light`, `pipeline_full`, selected through the plugin config. The plugin
+is fetched from `github:antonocik/creator-os` at `plugins/creator-automation`, so
+push a change there before creating or updating an automation that uses it.
