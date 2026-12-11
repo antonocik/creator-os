@@ -66,7 +66,9 @@ class Pipeline:
             strict=self.strict,
             force=self.force,
         )
-        state = run.read("run") or {"run_id": run.run_id, "topic": topic, "stages": {}}
+        previous_state = run.read("run") or {}
+        state = previous_state or {"run_id": run.run_id, "topic": topic, "stages": {}}
+        state.setdefault("stages", {})
         state["topic"] = topic
         state["updated_at"] = _now()
         state["status"] = "running"
@@ -76,7 +78,11 @@ class Pipeline:
             if not started:
                 started = name == self.from_stage
                 if not started:
-                    state["stages"][name] = {"status": "skipped"}
+                    artifact = STAGE_ARTIFACTS[name]
+                    if ctx.has(artifact):
+                        state["stages"][name] = {"status": "cached", "artifact": str(run.artifact(artifact))}
+                    else:
+                        state["stages"][name] = {"status": "skipped"}
                     continue
             artifact = STAGE_ARTIFACTS[name]
             if ctx.has(artifact) and not self.force and name != "analyze":
@@ -100,9 +106,15 @@ class Pipeline:
                 break
 
         for name, _ in STAGES:
-            state["stages"].setdefault(name, {"status": "skipped"})
+            if name in state["stages"]:
+                continue
+            artifact = STAGE_ARTIFACTS[name]
+            if run.exists(artifact):
+                state["stages"][name] = {"status": "cached", "artifact": str(run.artifact(artifact))}
+            else:
+                state["stages"][name] = {"status": "skipped"}
         state["status"] = "done" if not self.until else "partial"
-        state["warnings"] = ctx.warnings
+        state["warnings"] = sorted({*previous_state.get("warnings", []), *ctx.warnings})
         state["updated_at"] = _now()
         write_json(run.artifact("run"), state)
         run.write_text("summary.md", render_summary(run, state))

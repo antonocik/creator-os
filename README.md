@@ -149,7 +149,7 @@ src/creator_os/
   stages/           research, strategy, copy, humanize, video, publish, analyze
   adapters/         last30days, hyperframes, postiz, skills
   humanize.py       audit pola AI + rewrite deterministik
-tests/              57 test, termasuk pipeline offline end-to-end
+tests/              58 test, termasuk pipeline offline end-to-end
 ```
 
 ## Test

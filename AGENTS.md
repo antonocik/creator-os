@@ -12,7 +12,7 @@ last30days (research) → marketingskills (brief + copy) → humanizer → hyper
 
 ```bash
 pip install -e .              # package + `creator-os` entry point
-python -m pytest              # 57 tests, no network required
+python -m pytest              # 58 tests, no network required
 creator-os run --topic "..." --offline --dry-run   # end-to-end without keys
 scripts/install_skills.sh     # clone the four skill repos into .agents/skills
 creator-os doctor --probe     # tool, skill, config and channel check

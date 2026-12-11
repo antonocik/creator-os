@@ -161,3 +161,23 @@ def test_publish_dry_run_sends_nothing(tmp_path, fake_postiz):
     schedule = ctx.run.read("schedule")
     assert [result["status"] for result in schedule["results"]] == ["dry-run", "dry-run"]
     assert [item for item in fake_postiz.requests if item["method"] == "POST"] == []
+
+
+def test_resuming_from_a_stage_keeps_earlier_stages_visible(tmp_path, fake_postiz):
+    config = write_config(tmp_path)
+    (tmp_path / "video").mkdir()
+    (tmp_path / "video" / "index.html").write_text("<html></html>")
+    pipeline = build(tmp_path, config, fake_postiz)
+    pipeline.run("AI agents", run_id="run-resume")
+
+    resumed = build(tmp_path, config, fake_postiz)
+    resumed.from_stage = "publish"
+    resumed.dry_run = True
+    resumed.force = True
+    resumed.run("AI agents", run_id="run-resume")
+
+    state = json.loads((tmp_path / "runs" / "run-resume" / "run.json").read_text())
+    for stage in ("research", "strategy", "copy", "humanize", "video"):
+        assert state["stages"][stage]["status"] == "cached", stage
+    assert state["stages"]["publish"]["status"] == "done"
+    assert "offline mode: research comes from a fixture, not a live search" in state["warnings"]
