@@ -21,7 +21,7 @@ fixture dan menulis peringatan.
 
 | Repo | Peran di pipeline | Cara dipanggil |
 |---|---|---|
-| [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | Riset Reddit, X, YouTube, TikTok, HN, Polymarket, dll. | `python scripts/last30days.py "<topik>" --emit json` |
+| [mvanhorn/last30days-skill](https://github.com/mvanhorn/last30days-skill) | Riset Reddit, X, YouTube, TikTok, HN, Polymarket, dll. | `python skills/last30days/scripts/last30days.py "<topik>" --emit json` |
 | [coreyhaines31/marketingskills](https://github.com/coreyhaines31/marketingskills) | Dokumen strategi, copywriting, aturan platform | Dibaca sebagai prompt oleh LLM |
 | [blader/humanizer](https://github.com/blader/humanizer) | Menghapus pola tulisan AI tanpa menghilangkan klaim | Prompt + `audit()` deterministik |
 | [heygen-com/hyperframes](https://github.com/heygen-com/hyperframes) | HTML/CSS/JS → MP4 dengan caption | `npx hyperframes render <project> --json` |
@@ -144,7 +144,7 @@ src/creator_os/
   stages/           research, strategy, copy, humanize, video, publish, analyze
   adapters/         last30days, hyperframes, postiz, skills
   humanize.py       audit pola AI + rewrite deterministik
-tests/              54 test, termasuk pipeline offline end-to-end
+tests/              57 test, termasuk pipeline offline end-to-end
 ```
 
 ## Test

@@ -13,3 +13,4 @@ config/topics.txt
 memory/
 video/plan.json
 video/PROMPT.md
+.agents/skills/

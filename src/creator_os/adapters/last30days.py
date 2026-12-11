@@ -152,7 +152,13 @@ def parse_stdout_json(text: str) -> Any | None:
 
 
 class Last30Days:
-    """Runs the real last30days engine: `python scripts/last30days.py <topic> --emit json`."""
+    """Runs the real last30days engine and normalizes its JSON report."""
+
+    CANDIDATES = (
+        "scripts/last30days.py",
+        "skills/last30days/scripts/last30days.py",
+        "last30days.py",
+    )
 
     def __init__(self, skill_dir: str | Path | None, python: str | None = None, timeout: int = 1800):
         self.skill_dir = Path(skill_dir) if skill_dir else None
@@ -161,7 +167,16 @@ class Last30Days:
 
     @property
     def script(self) -> Path | None:
-        return self.skill_dir / "scripts" / "last30days.py" if self.skill_dir else None
+        if not self.skill_dir:
+            return None
+        if self.skill_dir.is_file():
+            return self.skill_dir
+        for relative in self.CANDIDATES:
+            candidate = self.skill_dir / relative
+            if candidate.is_file():
+                return candidate
+        matches = sorted(self.skill_dir.glob("skills/*/scripts/last30days.py"))
+        return matches[0] if matches else self.skill_dir / self.CANDIDATES[0]
 
     def available(self) -> bool:
         return bool(self.script and self.script.exists())

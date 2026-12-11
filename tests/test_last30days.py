@@ -110,3 +110,18 @@ def test_normalize_real_agent_export_shape():
     assert report.trends[0].source == "reddit"
     assert report.sources == ["reddit", "hackernews"]
     assert report.summary == "Cluster summary"
+
+
+def test_engine_is_discovered_in_the_packaged_layout(tmp_path):
+    engine = tmp_path / "skills" / "last30days" / "scripts" / "last30days.py"
+    engine.parent.mkdir(parents=True)
+    engine.write_text("print('{}')")
+    adapter = Last30Days(tmp_path, python=sys.executable)
+    assert adapter.script == engine
+    assert adapter.available() is True
+
+
+def test_engine_can_be_passed_directly(tmp_path):
+    engine = tmp_path / "custom.py"
+    engine.write_text("print('{}')")
+    assert Last30Days(engine).script == engine

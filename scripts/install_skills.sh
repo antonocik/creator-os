@@ -38,7 +38,7 @@ fi
 
 echo
 echo "skills installed under $DEST"
-echo "last30days engine: $DEST/last30days-skill/scripts/last30days.py"
+echo "last30days engine: $DEST/last30days-skill/skills/last30days/scripts/last30days.py"
 echo "hyperframes CLI:   npx hyperframes --help   (Node 22.19+, FFmpeg)"
 if [ "$WITH_POSTIZ" = "0" ]; then
   echo "postiz app not cloned; use Postiz Cloud or rerun with --with-postiz to self-host."

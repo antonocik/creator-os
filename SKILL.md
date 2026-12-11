@@ -27,7 +27,7 @@ last30days ──▶ marketingskills ──▶ humanizer ──▶ hyperframes �
 
 | Tool | Job | Invoked as |
 |---|---|---|
-| [last30days](https://github.com/mvanhorn/last30days-skill) | What real people engaged with in the last 30 days | `python .agents/skills/last30days-skill/scripts/last30days.py "<topic>" --emit json` |
+| [last30days](https://github.com/mvanhorn/last30days-skill) | What real people engaged with in the last 30 days | `python .agents/skills/last30days-skill/skills/last30days/scripts/last30days.py "<topic>" --emit json` |
 | [marketingskills](https://github.com/coreyhaines31/marketingskills) | Positioning, strategy, copy, platform rules | Skill docs read by the LLM prompt builder |
 | [humanizer](https://github.com/blader/humanizer) | Remove AI writing tells without losing claims | Skill doc + deterministic `audit()` checks |
 | [hyperframes](https://github.com/heygen-com/hyperframes) | HTML → MP4 video with captions | `npx hyperframes render <project> --output <file> --json` |
