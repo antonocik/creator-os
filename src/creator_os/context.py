@@ -8,6 +8,7 @@ from .adapters.hyperframes import Hyperframes
 from .adapters.last30days import Last30Days
 from .adapters.postiz import PostizClient
 from .adapters.skills import SkillLibrary
+from .adapters.youtube import YouTubeClient
 from .artifacts import RunPaths
 from .config import Config
 from .llm import LLM
@@ -22,6 +23,7 @@ class Adapters:
     hyperframes: Hyperframes
     postiz: PostizClient | None
     skills: SkillLibrary
+    youtube: YouTubeClient | None = None
 
 
 @dataclass

@@ -48,6 +48,64 @@ def _previous(ctx: RunContext) -> dict[str, dict]:
     return {item["platform"]: item for item in payload.get("results", []) if item.get("platform")}
 
 
+def _publish_youtube(
+    ctx: RunContext,
+    target,
+    copy: PlatformCopy,
+    video: VideoPlan | None,
+    kind: str,
+    digest: str,
+) -> PublishResult:
+    """Upload straight to YouTube when the channel is not connected through Postiz."""
+    if video is None or video.status != "rendered" or not video.output:
+        ctx.warn("youtube: no rendered video, so nothing was uploaded")
+        return PublishResult(
+            platform="youtube",
+            integration_id=target.integration_id,
+            status="skipped",
+            content_hash=digest,
+            error="no rendered video",
+        )
+    if ctx.dry_run:
+        log.info("publish: youtube dry-run")
+        return PublishResult(
+            platform="youtube",
+            integration_id=target.integration_id,
+            status="dry-run",
+            content_hash=digest,
+        )
+    privacy = {"now": "public", "schedule": "private", "draft": "private"}.get(kind, "private")
+    made_for_kids = str(target.settings.get("selfDeclaredMadeForKids", "no")).lower() in ("yes", "true")
+    try:
+        uploaded = ctx.adapters.youtube.upload(
+            Path(video.output),
+            title=copy.title or ctx.topic,
+            description=copy.content,
+            tags=copy.hashtags,
+            privacy=privacy,
+            made_for_kids=made_for_kids,
+        )
+    except PublishError as exc:
+        if ctx.strict:
+            raise
+        ctx.warn(f"publish failed for youtube: {exc}")
+        return PublishResult(
+            platform="youtube",
+            integration_id=target.integration_id,
+            status="failed",
+            content_hash=digest,
+            error=str(exc)[:500],
+        )
+    log.info("publish: youtube %s (%s)", kind, uploaded.video_id)
+    return PublishResult(
+        platform="youtube",
+        integration_id=target.integration_id,
+        status=kind,
+        content_hash=digest,
+        post_id=uploaded.video_id,
+    )
+
+
 def run(ctx: RunContext) -> None:
     payload = ctx.read("humanized")
     if payload is None:
@@ -70,6 +128,9 @@ def run(ctx: RunContext) -> None:
         if copy is None:
             raise ConfigError(f"no copy for {target.platform}")
         digest = content_hash(target.platform, copy)
+        if target.platform == "youtube" and ctx.adapters.youtube is not None:
+            results.append(_publish_youtube(ctx, target, copy, video, kind, digest))
+            continue
         old = previous.get(target.platform)
         if old and old.get("content_hash") == digest and old.get("post_id") and not ctx.force:
             results.append(PublishResult.from_dict(old))

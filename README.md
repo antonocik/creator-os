@@ -134,6 +134,29 @@ secret itu lewat Settings -> Secrets supaya automation benar-benar menerbitkan.
 Untuk publikasi otomatis, ubah `publishing.type` menjadi `schedule`. Mulai dari
 `draft` selama seminggu pertama dan periksa hasilnya.
 
+## YouTube
+
+Dua jalur, pilih satu:
+
+1. **Lewat Postiz** — hubungkan channel di Postiz, lalu simpan
+   `POSTIZ_API_KEY` dan `POSTIZ_YOUTUBE_INTEGRATION_ID`. Semua platform lain
+   ikut jalur ini.
+2. **Upload langsung** — tanpa Postiz. Buat OAuth client tipe *Desktop app* di
+   Google Cloud, aktifkan *YouTube Data API v3*, lalu:
+
+   ```bash
+   python3 scripts/youtube_refresh_token.py \
+       --client-id "$YOUTUBE_CLIENT_ID" --client-secret "$YOUTUBE_CLIENT_SECRET"
+   ```
+
+   Login dengan akun pemilik channel, lalu simpan tiga nilai yang dicetak
+   (`YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`).
+
+Kalau ketiganya ada, tahap publish mengunggah MP4 hasil render langsung ke
+channel dan menulis `video_id` ke `schedule.json`. `publishing.type: draft`
+mengunggah sebagai **private** supaya kamu bisa review dulu; `now` mengunggah
+sebagai public.
+
 ## Situs publik (GitHub Pages)
 
 https://antonocik.github.io/creator-os/

@@ -205,9 +205,16 @@ def run_pipeline(mode: str, topics: list[str]) -> int:
         raise RuntimeError(f"creator-os source not found under {root}")
 
     postiz_key = get_secret("POSTIZ_API_KEY")
-    with_video = mode == "pipeline_full" and bool(postiz_key)
-    if mode == "pipeline_full" and not postiz_key:
-        print("no POSTIZ_API_KEY: skipping the video render, publishing is a dry run")
+    youtube = {
+        "YOUTUBE_CLIENT_ID": get_secret("YOUTUBE_CLIENT_ID"),
+        "YOUTUBE_CLIENT_SECRET": get_secret("YOUTUBE_CLIENT_SECRET"),
+        "YOUTUBE_REFRESH_TOKEN": get_secret("YOUTUBE_REFRESH_TOKEN"),
+    }
+    direct_youtube = all(youtube.values())
+    dry_run = not postiz_key and not direct_youtube
+    with_video = mode == "pipeline_full" and (bool(postiz_key) or direct_youtube)
+    if mode == "pipeline_full" and not with_video:
+        print("no publishing credentials: skipping the video render")
     topic = next_topic(topics)
 
     platforms = {}
@@ -215,8 +222,10 @@ def run_pipeline(mode: str, topics: list[str]) -> int:
         integration_id = get_secret(f"POSTIZ_{name.upper()}_INTEGRATION_ID")
         if integration_id:
             platforms[name] = integration_id
+    if direct_youtube:
+        platforms["youtube"] = platforms.get("youtube", "direct-youtube")
     if not platforms:
-        platforms = {"x": "dry-run-x", "linkedin": "dry-run-linkedin"}
+        platforms = {"x": "dry-run-x"}
 
     work = Path(os.environ.get("TMPDIR", "/tmp")) / "creator-os-run"
     work.mkdir(parents=True, exist_ok=True)
@@ -245,12 +254,13 @@ def run_pipeline(mode: str, topics: list[str]) -> int:
     if not get_secret("OPENAI_API_KEY"):
         command.append("--offline")
         print("no OPENAI_API_KEY: running in deterministic offline mode")
-    if not postiz_key:
+    if dry_run:
         command.append("--dry-run")
-        print("no POSTIZ_API_KEY: publishing is a dry run")
+        print("no publishing credentials: publish is a dry run")
 
     env = dict(os.environ)
     env["PYTHONPATH"] = str(root / "src") + os.pathsep + env.get("PYTHONPATH", "")
+    env.update({name: value for name, value in youtube.items() if value})
     timeout = 1500 if with_video else 240
     print(f"running: {' '.join(command[3:])}")
     result = subprocess.run(command, cwd=root, env=env, capture_output=True, text=True, timeout=timeout)
@@ -267,6 +277,7 @@ def run_pipeline(mode: str, topics: list[str]) -> int:
             "at": int(time.time()),
             "offline": "--offline" in command,
             "dry_run": "--dry-run" in command,
+            "youtube": "youtube" in platforms,
         },
     )
     return 0
