@@ -75,6 +75,11 @@ Opsi `run`: `--offline`, `--dry-run`, `--strict` (gagal alih-alih fallback),
 | `publish` | `schedule.json` | id post / draft per platform |
 | `analyze` | `analytics.json` | metrik + engagement rate |
 
+`video/index.html` yang ada adalah komposisi starter hasil demo (9:16, 15 detik,
+empat scene). Ganti copy-nya sesuai brief, lalu render ulang dengan
+`creator-os stage video --run <id>`. Kontraknya: setiap scene punya
+`class="clip"`, `data-start`, dan `data-duration`.
+
 Idempoten: jalankan ulang `--run-id` yang sama, tahap yang artefaknya sudah ada
 dilewati, dan platform dengan konten yang sama tidak dipublikasikan dua kali.
 
